@@ -20,12 +20,14 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
 html[data-l=en] .bm,html:not([data-l=en]) .en{display:none}
 .in{max-width:1080px;margin:auto}
 .band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
-header{background:var(--red);color:#fff;padding:12px max(5vw,16px)}
+header{background:var(--red);color:#fff;padding:10px max(5vw,16px) 22px;position:relative}
+header::after{content:"";position:absolute;inset:auto 0 0;height:14px;background:url(tepi.svg) 50% 0/auto 100%}
 header .in{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header p{font-size:15px}
 @media(min-width:641px){header{position:sticky;top:0;z-index:20}html{scroll-padding-top:100px}}
-.lang{display:flex;flex:none;border:2px solid #fff;border-radius:8px;overflow:hidden}
-.lang button{border:0;background:none;padding:0 14px;font-weight:800;color:#fff}
+.lang{display:flex;flex:none;box-sizing:border-box;height:44px;border:2px solid #fff;border-radius:10px;padding:2px;gap:2px}
+.lang button{border:0;background:none;min-height:0;height:100%;min-width:42px;padding:0 10px;font-weight:800;line-height:1;color:#fff;border-radius:6px}
+.lang button:hover:not([aria-pressed=true]){background:#ffffff2e}
 .lang [aria-pressed=true]{background:#fff;color:#a81f1a}
 .lang button:focus-visible{outline-offset:-4px}
 
@@ -83,8 +85,8 @@ header p{font-size:15px}
 .words dt{font:400 23px/1.15 "Paytone One","Arial Black",sans-serif;color:#ffe58a}
 .words dd{margin:2px 0 0}.words .ex{font-size:15px;color:#c9dfe0}
 .tools{display:flex;gap:10px;align-items:center;flex:none}
-.pp{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;background:#6d1226;border:2px solid #e6c67a;color:#fff;text-decoration:none;font-weight:800}
-@media(max-width:640px){.pp span{display:none}.pp{padding:0 9px}}
+.pp{display:flex;align-items:center;gap:8px;box-sizing:border-box;height:44px;padding:0 12px;border-radius:10px;background:#6d1226;border:2px solid #e6c67a;color:#fff;text-decoration:none;font-weight:800}
+@media(max-width:640px){.pp .lb{display:none}.pp{padding:0 9px}}
 .mat{--mt:light-dark(#0000,#24120bd9);position:relative;overflow:clip;padding-block:74px;background:linear-gradient(var(--mt),var(--mt)),url(tikar.svg);color:light-dark(#2b1410,#fff)}
 .mat::before,.mat::after{content:"";position:absolute;inset:0 0 auto;height:36px;background:url(tepi.svg) 50% 0;box-shadow:0 3px 0 #0003}.mat::after{inset:auto 0 0;box-shadow:0 -3px 0 #0003}
 .mat h2,.mat .lead{text-align:center;margin-inline:auto}.mat .lead{color:light-dark(#4a2a1c,#ecd7b8);font-weight:600;margin-bottom:12px}
@@ -152,19 +154,20 @@ dialog .cap{position:relative;z-index:1}
  .bub{left:16px;right:16px;top:12px;width:auto;padding:10px 16px 12px}.bub::before{left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top:15px solid #fff;border-bottom:0}
  .talk{padding-top:14px}.top{margin-bottom:8px}.fb{margin-top:12px}.opts{grid-template-columns:minmax(0,1fr);gap:10px}.opts button{padding:12px 16px}
  .fb{flex-direction:column;align-items:stretch}.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
- header h1{font-size:20px}header p{display:none}.lang button{padding:0 9px}}
+ header h1{font-size:20px}header p{display:none}.lang button{padding:0 6px;min-width:36px}h1 svg{width:34px;height:34px}h1 a{gap:7px}.pp svg{display:none}}
 @media(prefers-reduced-motion:no-preference){.steam{animation:s 2.6s ease-in-out infinite alternate}@keyframes s{to{transform:translateY(-9px);opacity:.35}}.pop{animation:p .3s}@keyframes p{from{transform:scale(.92)}}}
-header .in{gap:10px 18px}header h1{white-space:nowrap}h1 a{color:inherit;text-decoration:none;display:inline-block;padding:6px 0}h1 a:hover{color:#ffe58a}
-.route{flex:1;max-width:560px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
-.route::before{content:"";position:absolute;left:12.5%;right:12.5%;top:12px;border-top:2px dashed #ffb3aa}
-.route>*{position:relative;text-align:center;font-size:14px;line-height:1.2;font-weight:800;color:#fff;text-decoration:none;padding:27px 0 2px;min-height:46px;border-radius:8px}
-.route>*::before{content:"";box-sizing:border-box;position:absolute;left:50%;top:5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--red);border:3px solid #fff}
-.route a:hover{text-decoration:underline;text-underline-offset:3px}
+header .in{gap:10px 18px}header h1{white-space:nowrap}h1 a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;padding:4px 0}h1 svg{width:46px;height:46px;flex:none}.pp svg{width:21px;height:27px;flex:none}h1 a:hover{color:#ffe58a}
+.route{flex:1;max-width:480px;display:flex;justify-content:space-between;position:relative}
+html[data-l=en] .route{--l:24px}.route::before{content:"";position:absolute;left:var(--l,58px);right:32px;top:18px;border-top:3px dotted #ffc4bc}
+.route>*{white-space:nowrap;position:relative;text-align:center;font-size:14px;line-height:1.2;font-weight:800;color:#fff;text-decoration:none;padding:42px 0 0;min-height:58px;border-radius:8px}
+.route svg{box-sizing:border-box;position:absolute;left:50%;top:0;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#fff;border:2px solid #fff;transition:scale .2s}
+.route a:hover svg{scale:1.12}.route a:hover{text-decoration:underline;text-underline-offset:3px}
 .route small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.route span:not(.bm,.en){color:#ffd0ca;font-weight:600}.route span:not(.bm,.en)::before{border-color:#ffb3aa;border-width:2px;width:12px;height:12px;margin-left:-6px;top:7px}
-.route [aria-current]{color:#ffe58a}.route [aria-current]::before{width:20px;height:20px;margin-left:-10px;top:3px;background:#ffd34d;border-color:#fff}
-.route .done:not([aria-current])::before{background:#fff}
-@media(max-width:1060px){header .in{flex-wrap:wrap}.route{order:3;flex:0 0 100%;max-width:none}}
+.route [aria-current]{color:#ffe58a}.route [aria-current] svg{border:3px solid #ffd34d;box-shadow:0 0 0 2px #6d1226}
+.route .done::after{content:"";position:absolute;left:50%;top:22px;width:17px;height:17px;margin-left:7px;border-radius:50%;background:#1f7a4a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.500l3.500 3.500L15 7' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E");box-shadow:0 0 0 2px #fff}
+@media(prefers-reduced-motion:reduce){.route svg{transition:none}}
+@media(max-width:1160px){header .in{flex-wrap:wrap;row-gap:4px}.route{order:3;flex:0 0 100%;max-width:none}html{scroll-padding-top:160px!important}}
+@media(max-width:640px){html{scroll-padding-top:0!important}}
 body:not([data-s=air]) .ai,body:not([data-s=kopitiam]) .kp,body:not([data-s=pasar]) .ps,body:not([data-s=kg]) .kg,body[data-s=utama] .st,body:not([data-s=utama]) .hm{display:none}
 .deal{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px;align-items:stretch}
 .stall{background:light-dark(#ffe58a,#5a4614);border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
@@ -197,7 +200,7 @@ a.go{display:inline-flex;align-items:center;text-decoration:none;min-height:44px
 @media(prefers-reduced-motion:no-preference){.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}60%{transform:translateX(6px)}}.belt button{transition:transform .15s}}
 @media(min-width:1130px){section:has(>.scene){background:var(--deep);padding-top:22px}.scene{width:1080px;height:468px;margin:auto;border-radius:18px}}
 @media(max-width:640px){.scene{height:372px}.route>*{font-size:13px}header{padding-inline:16px}header .in{column-gap:8px}.tools{gap:7px}.belt,.tags{grid-template-columns:repeat(3,minmax(0,1fr))}.belt{row-gap:10px;padding-inline:10px;background:linear-gradient(#0000 calc(50% - 38px),#2b3a40 0 calc(50% + 2px),#0000 0 calc(100% - 58px),#2b3a40 0)}.bagrow{flex-direction:column;align-items:stretch}}
-@media(max-width:380px){header h1{font-size:18px}.lang button{padding:0 7px}.pp{padding:0 7px}}
+@media(max-width:380px){header h1{font-size:18px}.lang button{padding:0 5px;min-width:32px}.pp{padding:0 7px}h1 svg{width:28px;height:28px}h1 a{gap:5px}}
 .hold{position:absolute;right:14px;bottom:14px;z-index:3;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#12282bcc;color:#fff;display:grid;place-items:center}.hold:hover{background:#12282b}.hold svg{position:static;width:18px;height:18px}
 .wk{transform:translateX(330px)}.wk.rv{transform:translateX(860px) scaleX(-1)}.wk .lg{fill:none;stroke:#3b3036;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.fly{opacity:0}
 @media(prefers-reduced-motion:reduce){.hold{display:none}}
@@ -226,9 +229,9 @@ a.go{display:inline-flex;align-items:center;text-decoration:none;min-height:44px
 /* Phones: a whole turn fits on one screen */
 .w{position:relative}.w::after{content:"";position:absolute;inset:-9px -3px}
 @media(max-width:640px){
-header{padding-block:8px 6px}header .in{row-gap:4px}h1 a{padding:10px 0}
+header{padding-block:6px 14px}header::after{height:10px}header .in{row-gap:3px}h1 a{padding:5px 0}
 .route{display:flex;justify-content:space-between;padding:0 4px}.route::before{left:52px;right:32px}html[data-l=en] .route::before{left:28px}
-.route>*{white-space:nowrap;padding-top:25px;min-height:44px}
+.route>*{white-space:nowrap;padding-top:32px;min-height:48px;min-width:48px}.route svg{width:30px;height:30px;margin-left:-15px}.route::before{top:14px}.route .done::after{top:16px;width:14px;height:14px;margin-left:5px}
 .scene{height:clamp(296px,48svh,372px)}.bub{top:10px;min-height:84px;padding-block:8px 10px}.hold{right:10px;bottom:10px}
 .talk{padding-block:12px 24px}.opts{gap:9px}.opts button{padding:11px 16px}.fb{margin-top:10px;gap:12px;min-height:0}.fb .go{min-height:48px}
 .opts:has(.yes) button:not(.yes,.play){display:none}
@@ -277,6 +280,8 @@ header{padding-block:8px 6px}header .in{row-gap:4px}h1 a{padding:10px 0}
 @media(max-width:520px){.m-house{transform:translate(322px,150px) scale(.44,.6)}.m-cat{transform:translate(240px,36px) scale(.88)}}
 @media(max-width:640px){.mat{padding-block:60px 168px}.mat::before,.mat::after{height:27px;background-size:auto 100%}.kain{height:62%}.lay{position:static}.lay #home{z-index:1}.kain{top:auto;transform:none;margin-top:98px;height:320px}
 .props{inset:auto auto 27px 50%;height:140px}.p1{width:124px;height:124px;right:auto;left:-26px;top:8px}.p2{width:104px;height:74px;right:auto;left:98px;bottom:12px}.p3{width:66px;height:264px;left:auto;right:34px;top:-72px;rotate:78deg}.p4{display:none}}
+@media(max-width:640px){h1 svg{width:34px;height:34px}h1 a{gap:7px}.pp svg{display:none}}
+@media(max-width:380px){h1 svg{width:28px;height:28px}h1 a{gap:5px}}@media(max-width:340px){h1 svg{display:none}}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -292,8 +297,8 @@ header{padding-block:8px 6px}header .in{row-gap:4px}h1 a{padding:10px 0}
 <symbol id="tool" viewBox="0 0 200 300"><path d="M100 6c34 0 48 22 44 46-4 22-20 30-22 52l-2 84H80l-2-84c-2-22-18-30-22-52C52 28 66 6 100 6" fill="#b8682a"/><path d="M112 8c26 6 36 24 32 44-4 22-20 30-22 52l-2 84h-18l4-88c2-24 22-54 6-92" fill="#8d4a1b"/><path d="M76 28q8-12 20-12" stroke="#f0bd6e" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M72 176h56v20H72z" fill="#e6c67a"/><path d="M28 196h144q14 0 14 16v34H14v-34q0-16 14-16" fill="#5a2d18"/><path d="M130 196h42q14 0 14 16v34h-46z" fill="#3e1d0f"/><path d="M10 246h180v22q-90 22-180 0z" fill="#12282b"/></symbol>
 </defs></svg>
 
-<header><div class="in"><div><h1><a href="#utama" id="logo">Klaka Sarawak</a></h1></div>
-<nav class="route" id="route" aria-label="Perhentian / Stops"></nav><div class="tools"><a class="pp" href="#pasport" aria-label="Pasport"><span>Pasport</span><b id="ct"></b></a><div class="lang" role="group" aria-label="Bahasa penerangan / Explanation language"><button id="lms">BM</button><button id="len">EN</button></div></div></div></header>
+<header><div class="in"><div><h1><a href="#utama" id="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#6b1026"/><g transform="translate(4 3) scale(.9)"><path d="M6 60C3 50 5 40 9 33c4-8 12-11 19-8 6 3 7 11 4 17-3 7-6 12-5 23q-12 1-21-5z" fill="#e9b949"/><path d="M25 27c15-4 31 4 35 27-8-9-18-13-32-11z" fill="#fff1c9"/><path d="M26.500 36c13-1 24 5 33.500 18-8-9-18-13-33.500-11z" fill="#e9b949"/><path d="M17 25C19 14 30 12 40 15c8 2 13-1 13-9 7 9 4 21-7 22-6 0-12-3-20-1z" fill="#ff6a3a"/><circle cx="20" cy="34" r="4.200" fill="#fff1c9"/><circle cx="20" cy="34" r="2.300" fill="#2a0610"/></g></svg>Klaka Sarawak</a></h1></div>
+<nav class="route" id="route" aria-label="Perhentian / Stops"></nav><div class="tools"><a class="pp" href="#pasport" aria-label="Pasport / Passport"><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 1h17q4 0 4 4v20q0 4-4 4H2z" fill="#8f1c38" stroke="#e6c67a" stroke-width="1.500"/><circle cx="13" cy="13" r="5" fill="none" stroke="#e6c67a" stroke-width="1.700"/><path d="M8 23h10" stroke="#e6c67a" stroke-width="1.800"/></svg><span class="lb"><span class="bm">Pasport</span><span class="en">Passport</span></span><b id="ct"></b></a><div class="lang" role="group" aria-label="Bahasa penerangan / Explanation language"><button id="lms">BM</button><button id="len">EN</button></div></div></div></header>
 
 <main>
 <section class="hm" aria-label="Laman utama / Home"><div class="scene"><svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -823,7 +828,7 @@ async function stampShow(ids){const me=++run,dead=()=>me!=run,dlg=$('dlg');
   $('cap').innerHTML=`<strong>${T(STAMPS[id].n)}</strong><p>${T(STAMPS[id].h.map((h,j)=>j?'Stamp earned.':'Cop dah masuk pasport.'))}</p>`;
   await wait(1250)}}
 function lang(l){save.l=l;document.documentElement.dataset.l=l;document.documentElement.lang=l=='en'?'en':'ms';$('lms').setAttribute('aria-pressed',l!='en');$('len').setAttribute('aria-pressed',l=='en')}
-function route(){$('route').innerHTML=Object.entries(STOPS).map(([k,v])=>`<a href="#${v.hash}" ${k==stop&&!atHome?'aria-current="page"':''} class="${save.st[v.st[2]]?'done':''}">${T(v.n)}</a>`).join('')+Object.values(SOON).map(v=>`<span>${T(v[0])}<small>${T(['Akan datang','Coming soon'])}</small></span>`).join('')}
+function route(){$('route').innerHTML=Object.entries(STOPS).map(([k,v])=>`<a href="#${v.hash}" ${k==stop&&!atHome?'aria-current="page"':''} class="${save.st[v.st[2]]?'done':''}"><svg viewBox="0 0 120 120" aria-hidden="true">${PIC[k]}</svg>${T(v.n)}</a>`).join('')+Object.values(SOON).map(v=>`<span>${T(v[0])}<small>${T(['Akan datang','Coming soon'])}</small></span>`).join('')}
 function words(){$('words').innerHTML=STOPS[stop].w.map(w=>{const d=WORDS[w];return `<div>${play(w)}<dt>${w}</dt><dd>${T(d)}</dd><dd class="ex">${d[2]}</dd></div>`}).join('')}
 // Home page
 const got=k=>STOPS[k].st.filter(x=>save.st[x]).length;
