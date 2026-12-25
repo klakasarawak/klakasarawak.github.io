@@ -282,6 +282,7 @@ header{padding-block:6px 14px}header::after{height:10px}header .in{row-gap:3px}h
 .props{inset:auto auto 27px 50%;height:140px}.p1{width:124px;height:124px;right:auto;left:-26px;top:8px}.p2{width:104px;height:74px;right:auto;left:98px;bottom:12px}.p3{width:66px;height:264px;left:auto;right:34px;top:-72px;rotate:78deg}.p4{display:none}}
 @media(max-width:640px){h1 svg{width:34px;height:34px}h1 a{gap:7px}.pp svg{display:none}}
 @media(max-width:380px){h1 svg{width:28px;height:28px}h1 a{gap:5px}}@media(max-width:340px){h1 svg{display:none}}
+.cnt{font-size:14px;margin:26px auto 0;text-align:center;opacity:.85}.cnt[hidden]{display:none}
 </style></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -319,7 +320,7 @@ header{padding-block:6px 14px}header::after{height:10px}header .in{row-gap:3px}h
 <h2><span class="bm">Peta kembara</span><span class="en">Travel map</span></h2>
 <p class="lead"><span class="bm">Setiap perhentian ada perbualan dan cabaran perkataan. Ikut turutan, atau mula di mana-mana.</span><span class="en">Each stop has a conversation and a word game. Go in order, or start anywhere.</span></p>
 <div class="map"><svg class="land" viewBox="0 0 1080 440" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300C180 250 260 390 460 360S760 230 1080 320v70C800 300 700 420 470 430S180 330 0 380z" fill="light-dark(#9fd6ea,#1f5a70)"/></svg><svg class="road" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"><path d="M125 66C210 66 290 134 375 134S540 76 625 76 790 124 875 124" vector-effect="non-scaling-stroke"/></svg><ol id="map"></ol></div>
-</div></section>
+<p class="cnt" id="cnt" hidden><span class="bm">Laman ini mengira lawatan tanpa nama dan tanpa kuki. Cop kitak hanya disimpan dalam peranti kitak.</span><span class="en">This site counts visits anonymously, without cookies. Your stamps stay on your own device.</span></p></div></section>
 <section class="st" aria-label="Perbualan / Conversation">
 <div class="scene">
 <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
@@ -423,6 +424,15 @@ header{padding-block:6px 14px}header::after{height:10px}header .in{row-gap:3px}h
 
 <script>
 {
+/* ---------- VISITOR COUNT ---------- */
+// The GoatCounter account name (the first part of NAME.goatcounter.com). Empty: nothing is counted.
+const COUNT='klakasarawak';
+// Counts only on the real site, never in previews or automated tests. Opening the site once with ?kira=0 leaves out that browser; ?kira=1 brings it back.
+const tally=(()=>{let last='',ref=document.referrer,seen=new Set(),off=0;
+ try{const k=new URLSearchParams(location.search).get('kira');if(k=='0')localStorage.setItem('klaka-nocount','1');if(k=='1')localStorage.removeItem('klaka-nocount');off=localStorage.getItem('klaka-nocount')}catch{}
+ const on=COUNT&&location.hostname=='klakasarawak.github.io'&&!navigator.webdriver&&!off;
+ const send=o=>{if(!on)return;const u=`https://${COUNT}.goatcounter.com/count?`+new URLSearchParams({...o,s:screen.width,rnd:Math.random().toString(36).slice(2,7)});try{if(!navigator.sendBeacon?.(u))new Image().src=u}catch{}};
+ return {page:(p,t)=>{if(p==last)return;last=p;send({p,t,...(ref&&{r:ref})});ref=''},event:(p,t)=>{if(seen.has(p))return;seen.add(p);send({p,t,e:'true'})}}})();
 /* ---------- CONTENT: edit phrases here ---------- */
 // word: [Standard Malay, English, example]
 const WORDS={
@@ -816,7 +826,7 @@ function ctl(){const i=H.view();home=H.n;$('flip').innerHTML=T(i?['Tutup pasport
 function pass(){if(H&&!H.busy){H.n=home;H.draw()}else if(!H)H=Book($('home'),home,[],ctl);ctl()}
 phone.addEventListener('change',()=>H&&H.draw());
 const today=()=>{const d=new Date,p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
-const give=id=>{if(!save.st[id]){save.st[id]=today();queue.push(id)}};
+const give=id=>{if(!save.st[id]){save.st[id]=today();queue.push(id);tally.event('stamp-'+id,'Stamp: '+STAMPS[id].n[1])}};
 function award(){for(const k in STOPS){const [a,b,c]=STOPS[k].st;if(save.st[a]&&save.st[b])give(c)}route();if(atHome)front();keep();if(!queue.length||$('dlg').open)return;const q=queue;queue=[];home=pageOf(q[0]);pass();stampShow(q)}
 async function stampShow(ids){const me=++run,dead=()=>me!=run,dlg=$('dlg');
  const B=Book($('show2'),0,[...ids]),bk=B.el;
@@ -841,12 +851,12 @@ function route(){$('route').innerHTML=Object.entries(STOPS).map(([k,v])=>`<a hre
 function words(){$('words').innerHTML=STOPS[stop].w.map(w=>{const d=WORDS[w];return `<div>${play(w)}<dt>${w}</dt><dd>${T(d)}</dd><dd class="ex">${d[2]}</dd></div>`}).join('')}
 // Home page
 const got=k=>STOPS[k].st.filter(x=>save.st[x]).length;
-function front(){
+function front(){$('cnt').hidden=!COUNT;
  const ks=Object.keys(STOPS),n=KEYS.filter(k=>save.st[k]).length,begun=n||ks.some(k=>P[k].i),cur=STOPS[save.stop]&&got(save.stop)<3?save.stop:ks.find(k=>got(k)<3);
  $('hbub').innerHTML=`${play(HELLO[0])}<p class="say">${tap(HELLO[0])}</p><p class="mean">${T(HELLO.slice(1))}</p><p class="gl"></p>`;
  $('hbar').innerHTML=`<div class="end"><div><strong>${T(!begun?['Belajar Melayu Sarawak','Learn Sarawak Malay']:cur?['Selamat kembali!','Welcome back!']:['Semua perhentian dah siap!','You’ve finished every stop!'])}</strong><p>${T(!begun?['Berbual dengan orang Kuching, main dengan perkataan, dan kumpul cop pasport.','Chat with people in Kuching, play with words and collect passport stamps.']:[`Kitak dah kumpul ${n} daripada ${KEYS.length} cop.`,`You’ve collected ${n} of ${KEYS.length} stamps.`])}</p></div><a class="go" href="#${cur?STOPS[cur].hash:'pasport'}">${cur?T(begun?[`Sambung: ${STOPS[cur].n[0]}`,`Continue: ${STOPS[cur].n[1]}`]:['Mula kembara','Start the trip']):T(['Tengok pasport','See your passport'])}</a></div>`;
  $('map').innerHTML=[...ks.map(k=>{const g=got(k),v=STOPS[k];return `<li class="${g==3?'full':''}"><a href="#${v.hash}"><span class="pic"><svg viewBox="0 0 120 120" aria-hidden="true">${PIC[k]}</svg></span><span class="cd"><b>${T(v.n)}</b><span>${T(v.d)}</span><em>${g==3?T(['Siap','Done']):T([`${g}/3 cop`,`${g}/3 stamps`])}</em></span></a></li>`}),...Object.entries(SOON).map(([k,v])=>`<li class="soon"><div><span class="pic"><svg viewBox="0 0 120 120" aria-hidden="true">${PIC[k]}</svg></span><span class="cd"><b>${T(v[0])}</b><span>${T(v[1])}</span><em>${T(['Akan datang','Coming soon'])}</em></span></div></li>`)].join('')}
-function show(k){if(k=='utama'){atHome=true;document.body.dataset.s='utama';hold();route();front()}else{atHome=false;go(k)}}
+function show(k){tally.page(k=='utama'?'/':'/'+STOPS[k].hash,k=='utama'?'Homepage':STOPS[k].n[1]);if(k=='utama'){atHome=true;document.body.dataset.s='utama';hold();route();front()}else{atHome=false;go(k)}}
 function go(k){stop=k;S=P[k];TALK=STOPS[k].talk;document.body.dataset.s=k;save.stop=k;keep();route();words();talk();order();bags();deal();twin()}
 const fromHash=()=>/^#?(utama)?$/.test(location.hash)?'utama':Object.keys(STOPS).find(k=>'#'+STOPS[k].hash==location.hash);
 addEventListener('hashchange',()=>{const k=fromHash();if(k&&k!=(atHome?'utama':stop)){show(k);scrollTo({top:0,behavior:'instant'});snap()}});
@@ -863,13 +873,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(armed&&id!='wipe'){armed=false;ctl()}
  if(id=='shut'){$('dlg').close();return}
  if(d.st){stampShow([d.st]);return}
- if(id=='flip'){H.open(H.view()?0:pageOf(STOPS[stop].st[0]));return}
+ if(id=='flip'){if(!H.view())tally.event('passport','Opened the passport');H.open(H.view()?0:pageOf(STOPS[stop].st[0]));return}
  if(id=='prev'||id=='nxt'){H.turn(id=='nxt'?1:-1);return}
  if(d.turn){if(b.closest('#home'))H.turn(+d.turn);return}
  if(b.classList.contains('hold')){save.still=!save.still;keep();hold();return}
  if(id=='wipe'){if(!armed){armed=true;ctl();return}armed=false;home=0;save={l:save.l,still:save.still,st:{},w:[]};P=newP();all();snap();return}
  if(id=='show'){S.show=1;talk()}
- else if(d.o){const j=+d.o,o=TALK[S.i].o[j];S.pick=j;S.at=Date.now();if(o.k=='ok'){if(!S.tried.length)S.score++;if(S.i==1)S.hot=o.hot||0}else S.tried.push(j);talk();foc(o.k=='ok'?'#next':'.opts button:not(:disabled)');const f=document.querySelector('.fb').getBoundingClientRect().bottom+12-innerHeight;if(f>0)scrollBy({top:f,behavior:calm()?'instant':'smooth'})}
+ else if(d.o){const j=+d.o,o=TALK[S.i].o[j];S.pick=j;S.at=Date.now();tally.event('start-'+STOPS[stop].hash,'Started: '+STOPS[stop].n[1]);if(o.k=='ok'){if(!S.tried.length)S.score++;if(S.i==1)S.hot=o.hot||0}else S.tried.push(j);talk();foc(o.k=='ok'?'#next':'.opts button:not(:disabled)');const f=document.querySelector('.fb').getBoundingClientRect().bottom+12-innerHeight;if(f>0)scrollBy({top:f,behavior:calm()?'instant':'smooth'})}
  else if(id=='next'){if(Date.now()-S.at<350)return;S.i++;S.tried=[];S.pick=null;S.show=0;const fin=S.i>=TALK.length;if(fin){give(STOPS[stop].st[0]);if(S.hot)give('pedas');if(S.score==TALK.length)give('perfect')}talk();foc(S.i<TALK.length?'.opts button':'#again');const c=document.querySelector('.st .scene');const hd=document.querySelector('header'),bar=getComputedStyle(hd).position=='sticky'?hd.offsetHeight:0;if(c.getBoundingClientRect().top<bar-40)c.scrollIntoView();if(fin)setTimeout(award,900)}
  else if(id=='again'){Object.assign(S,{i:0,tried:[],pick:null,score:0,hot:0,show:0});talk();foc('.opts button')}
  else if(d.f){if(S.tray.length<8)S.tray.push(d.f);S.res=null;order();foc(`[data-f=${d.f}]`)}
