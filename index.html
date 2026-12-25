@@ -116,11 +116,11 @@ header p{font-size:15px}
 .hr>.front{box-shadow:0 12px 0 -4px #0006}
 .front img{display:block;width:100%;height:100%;pointer-events:none}
 .leaf{position:absolute;top:0;left:50%;height:100%;width:0;z-index:3;pointer-events:none}
-.seg{position:absolute;top:0;height:100%;transform-origin:0 50%}
+.seg{position:absolute;top:0;height:100%;transform-origin:0 50%;will-change:transform}
 .fc{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .fc.bkf{transform:rotateY(180deg)}
 .fc>div{position:absolute;top:0;height:100%;width:var(--w)}
-.fc>i{position:absolute;inset:0}
+.fc>i{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,#2a120a61,#2a120a00)}.fc>.e{background:linear-gradient(270deg,#2a120a61,#2a120a00)}.bkf>i{background:linear-gradient(90deg,#2a120a38,#2a120a00)}.bkf>.e{background:linear-gradient(270deg,#2a120a38,#2a120a00)}
 .cast{position:absolute;top:0;width:var(--w);height:100%;opacity:0;pointer-events:none;z-index:1}
 .cast.r{left:50%;background:linear-gradient(90deg,#1a0a05,#1a0a0500 85%)}.cast.l{left:0;background:linear-gradient(270deg,#1a0a05,#1a0a0500 85%)}
 .cn{position:absolute;bottom:0;right:0;width:52px;height:52px;min-height:0;border:0;padding:0;background:none;z-index:2}
@@ -753,7 +753,7 @@ const slot=(id,hide)=>{const a=STAMPS[id],g=save.st[id]&&!hide.includes(id);retu
 const KEYS=Object.keys(STAMPS),LAST=8,pageOf=id=>3+Math.floor(KEYS.indexOf(id)/3);
 function page(n,hide,left){
  if(n==null)return `<div class="pg ${left?'lf':''}"></div>`;
- if(n==0)return `<button class="front" data-turn="1" aria-label="Buka pasport / Open passport"><img src="cover.jpg" draggable="false" alt="Pasport Kembara Sarawak, burung kenyalang emas"></button>`;
+ if(n==0)return `<button class="front" data-turn="1" aria-label="Buka pasport / Open passport"><img src="cover.jpg" decoding="sync" draggable="false" alt="Pasport Kembara Sarawak, burung kenyalang emas"></button>`;
  const lf=left?'lf':'',cn=n==LAST?'':`<button class="cn" data-turn="${left?-1:1}" aria-label="${left?'Muka sebelum / Previous page':'Muka seterusnya / Next page'}"></button>`;
  const stamps=(t,l)=>`<div class="pg ${lf}"><h3>${T(t)}</h3>${l.map(i=>slot(i,hide)).join('')}${cn}</div>`;
  const got=KEYS.filter(k=>save.st[k]&&!hide.includes(k)).length;
@@ -771,32 +771,42 @@ function Book(host,start,hide,onturn){
  host.innerHTML='<div class="bk"><div class="sp"><div class="hl"></div><div class="hr"></div><i class="cast l"></i><i class="cast r"></i></div></div>';
  const el=host.firstChild,q=c=>el.querySelector(c),sp=q('.sp'),B={el,hide,n:start,busy:false};let F=null;
  const at=()=>{const V=views();let i=V.findIndex(v=>v.l===B.n||v.r===B.n);return i<0?1:i};
- const put=(h,n,left)=>{h.innerHTML=left&&n===undefined?'':page(n,B.hide,left)};
- const shift=p=>sp.style.transform=phone.matches?'':`translateX(${-25*(1-p)}%)`;
+ const put=(h,n,left)=>{const t=left&&n===undefined?'':page(n,B.hide,left);if(h.was!==t){h.innerHTML=t;h.was=t}};
+ const slide=p=>phone.matches?'none':`translateX(${-25*(1-p)}%)`,shift=p=>sp.style.transform=slide(p);
  B.view=at;B.max=()=>views().length-1;
  B.draw=()=>{if(F)return;const v=views()[at()];put(q('.hl'),v.l,true);put(q('.hr'),v.r,false);shift(at()?1:0)};
- // Lift the leaf between view a and a+1. It is cut into strips so the paper can bend.
- function lift(a){const V=views(),A=V[a],Z=V[a+1],W=q('.hr').offsetWidth,hard=a==0,N=hard?1:phone.matches?7:9,s=W/N;
+ // Lift the leaf between view a and the next, or a whole block of pages up to view z. It is cut into strips so the paper can bend.
+ function lift(a,z=a+1){const V=views(),A=V[a],Z=V[z],W=q('.hr').offsetWidth,hard=a==0,N=hard?1:phone.matches?7:8,s=W/N;
   put(q('.hl'),A.l,true);put(q('.hr'),Z.r,false);
   const f=page(A.r,B.hide,false),b=phone.matches?(hard?page(1,B.hide,true):page(null,[],true)):page(Z.l,B.hide,true),leaf=document.createElement('div');leaf.className='leaf';leaf.setAttribute('aria-hidden','true');leaf.inert=true;
-  let par=leaf;const segs=[];for(let k=0;k<N;k++){const g=document.createElement('div');g.className='seg';g.style.cssText=`left:${k?s:0}px;width:${s+(k<N-1?.7:0)}px`;g.innerHTML=`<div class="fc"><div style="left:${-k*s}px">${f}</div><i></i></div><div class="fc bkf"><div style="left:${-(W-(k+1)*s)}px">${b}</div><i></i></div>`;par.append(g);par=g;segs.push([g,...g.querySelectorAll('i')])}
-  sp.append(leaf);F={a,p:0,hard,leaf,segs};B.busy=true}
- function bend(p){F.p=p;const lag=F.hard?0:.42,N=F.segs.length;let prev=0;const an=F.segs.map((_,k)=>180*smooth(p*(1+lag)-(N>1?lag*k/(N-1):0))),sh=an.map(t=>Math.sin(t*Math.PI/180)),mid=k=>((sh[k-1]??sh[0])+(sh[k]??sh[N-1]))/2,ramp=(x,y,f)=>`linear-gradient(90deg,rgba(42,18,10,${(x*f).toFixed(3)}),rgba(42,18,10,${(y*f).toFixed(3)}))`;
-  F.segs.forEach(([g,i1,i2],k)=>{const t=an[k];g.style.transform=`rotateY(${prev-t}deg)`;prev=t;i1.style.background=ramp(mid(k),mid(k+1),.38);i2.style.background=ramp(mid(k+1),mid(k),.22)});
-  const m=Math.sin(Math.PI*p);q('.cast.r').style.opacity=.42*m*(1-p*.4);q('.cast.l').style.opacity=F.a?.42*m*(.5+p*.5):0;
-  if(F.a==0)shift(smooth(p))}
- function run(to,ms){return new Promise(done=>{const from=F.p,t0=performance.now(),D=Math.max(140,ms*Math.abs(to-from));const st=t=>{const x=Math.min(1,Math.max(0,(t-t0)/D)),e=F.drag?1-(1-x)**2:x;bend(from+(to-from)*e);if(x<1)requestAnimationFrame(st);else{const V=views(),v=V[Math.min(F.a+to,V.length-1)];F.leaf.remove();F=null;B.busy=false;B.n=v.r??v.l;q('.cast.r').style.opacity=q('.cast.l').style.opacity=0;B.draw();onturn?.();done()}};requestAnimationFrame(st)})}
+  let par=leaf;const segs=[];for(let k=0;k<N;k++){const g=document.createElement('div');g.className='seg';g.style.cssText=`left:${k?s:0}px;width:${s+(k<N-1?.7:0)}px`;g.innerHTML=`<div class="fc"><div style="left:${-k*s}px">${f}</div><i></i><i class="e"></i></div><div class="fc bkf"><div style="left:${-(W-(k+1)*s)}px">${b}</div><i></i><i class="e"></i></div>`;par.append(g);par=g;segs.push([g,...g.querySelectorAll('i')])}
+  sp.append(leaf);F={a,z,p:0,hard,leaf,segs};B.busy=true}
+ // The leaf at progress p: a turn for each strip, and how dark the left and right edge of each side is.
+ // Only transform and opacity change, so nothing is repainted while the page moves.
+ function pose(p){const lag=F.hard?0:.42,N=F.segs.length;let prev=0;const an=F.segs.map((_,k)=>180*smooth(p*(1+lag)-(N>1?lag*k/(N-1):0))),sh=an.map(t=>Math.sin(t*Math.PI/180)),mid=k=>((sh[k-1]??sh[0])+(sh[k]??sh[N-1]))/2,m=Math.sin(Math.PI*p);
+  return {turn:an.map(t=>{const d=prev-t;prev=t;return `rotateY(${d.toFixed(3)}deg)`}),dark:an.map((_,k)=>[mid(k),mid(k+1),mid(k+1),mid(k)]),r:.42*m*(1-p*.4),l:F.a?.42*m*(.5+p*.5):0,x:F.a?null:slide(smooth(p))}}
+ function bend(p){F.p=p;const o=pose(p);F.segs.forEach(([g,...i],k)=>{g.style.transform=o.turn[k];i.forEach((e,j)=>e.style.opacity=o.dark[k][j])});q('.cast.r').style.opacity=o.r;q('.cast.l').style.opacity=o.l;if(o.x)sp.style.transform=o.x}
+ // Hand the whole movement to the browser at once, so it stays even when the page is busy
+ async function run(to,ms){const L=F,from=F.p,D=Math.max(140,ms*Math.abs(to-from)),K=30,O=Array.from({length:K+1},(_,j)=>{const x=j/K,e=F.drag?1-(1-x)**2:x;return pose(from+(to-from)*e)});
+  if(!F.drag)await new Promise(r=>{const t=setTimeout(r,500);requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(t);r()}))});
+  const A=[],go=(e,k,f)=>A.push(e.animate(O.map(o=>({[k]:f(o)})),{duration:D,fill:'forwards'}));
+  F.segs.forEach(([g,...i],k)=>{go(g,'transform',o=>o.turn[k]);i.forEach((e,j)=>go(e,'opacity',o=>o.dark[k][j]))});go(q('.cast.r'),'opacity',o=>o.r);go(q('.cast.l'),'opacity',o=>o.l);if(O[0].x)go(sp,'transform',o=>o.x);
+  await Promise.all(A.map(a=>a.finished.catch(()=>{})));
+  const V=views(),v=V[Math.min(to?L.z:L.a,V.length-1)];F=null;B.busy=false;B.n=v.r??v.l;q('.cast.r').style.opacity=q('.cast.l').style.opacity=0;B.draw();A.slice(L.segs.length*5).forEach(a=>a.cancel());requestAnimationFrame(()=>L.leaf.remove());onturn?.()}
  B.turn=async(dir,ms=950)=>{const i=at();if(B.busy||i+dir<0||i+dir>B.max())return;
   if(calm()){const v=views()[i+dir];B.n=v.r??v.l;B.draw();onturn?.();return}
   lift(dir>0?i:i-1);bend(dir>0?0:1);await run(dir>0?1:0,ms)};
+ // Open at page n, or close, in one movement
+ B.open=async n=>{const i=at(),z=n?views().findIndex(v=>v.l===n||v.r===n):0;if(B.busy||i==z||i&&z)return;if(calm()){const v=views()[z];B.n=v.r??v.l;B.draw();onturn?.();return}
+  lift(0,i||z);bend(i?1:0);await run(i?0:1,950)};
  B.go=async(n,ok=()=>true)=>{const t=()=>views().findIndex(v=>v.l===n||v.r===n);while(ok()&&!B.busy&&at()!=t()){const gap=Math.abs(t()-at());await B.turn(t()>at()?1:-1,gap>2?480:gap>1?720:950)}};
  // Drag a page with a mouse or finger
  if(onturn){let D=null,stop=0;
   el.addEventListener('pointerdown',e=>{if(!B.busy&&e.button==0)D={x:e.clientX,y:e.clientY,id:e.pointerId,dir:0}});
   el.addEventListener('pointermove',e=>{if(!D||e.pointerId!=D.id)return;const dx=e.clientX-D.x;
    if(!D.dir){if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(e.clientY-D.y))return;const dir=dx<0?1:-1,i=at();if(B.busy||i+dir<0||i+dir>B.max()){D=null;return}
-    stop=1;if(calm()){D=null;B.turn(dir);return}D.dir=dir;el.setPointerCapture(D.id);lift(dir>0?i:i-1);F.drag=1;bend(dir>0?0:1)}
-   const g=Math.min(1,Math.max(0,-dx*D.dir/(q('.hr').offsetWidth*(phone.matches?1.1:1.8))));D.g=g;D.v=(e.clientX-(D.px??e.clientX));D.px=e.clientX;bend(D.dir>0?g:1-g)});
+    stop=1;if(calm()){D=null;B.turn(dir);return}D.dir=dir;D.x=e.clientX;el.setPointerCapture(D.id);lift(dir>0?i:i-1);F.drag=1;bend(dir>0?0:1)}
+   const g=Math.min(1,Math.max(0,(D.x-e.clientX)*D.dir/(q('.hr').offsetWidth*(phone.matches?1.1:1.8))));D.g=g;D.v=(e.clientX-(D.px??e.clientX));D.px=e.clientX;const y=Math.acos(1-2*g)/Math.PI,f=.5-Math.sin(Math.asin(1-2*y)/3);bend(D.dir>0?f:1-f)}); // the page edge stays under the finger
   const up=()=>{if(!D)return;const d=D;D=null;if(!d.dir)return;const go=d.g>.28||-d.v*d.dir>6;run(d.dir>0?(go?1:0):(go?0:1),800)};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('pointerdown',()=>stop=0,true);el.addEventListener('click',e=>{if(stop){e.stopPropagation();e.preventDefault();stop=0}},true)}
@@ -854,7 +864,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(armed&&id!='wipe'){armed=false;ctl()}
  if(id=='shut'){$('dlg').close();return}
  if(d.st){stampShow([d.st]);return}
- if(id=='flip'){H.go(H.view()?0:pageOf(STOPS[stop].st[0]));return}
+ if(id=='flip'){H.open(H.view()?0:pageOf(STOPS[stop].st[0]));return}
  if(id=='prev'||id=='nxt'){H.turn(id=='nxt'?1:-1);return}
  if(d.turn){if(b.closest('#home'))H.turn(+d.turn);return}
  if(b.classList.contains('hold')){save.still=!save.still;keep();hold();return}
